@@ -1,0 +1,9 @@
+.deps/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.local
+.DS_Store
+*.log

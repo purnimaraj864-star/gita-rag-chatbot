@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gita Wisdom RAG — Life Guidance from The Bhagavad Gita</title>
+  <style>
+    :root {
+      --bg: #faf6ef;
+      --surface: #ffffff;
+      --surface-soft: #f4ece0;
+      --border: #e5d8c5;
+      --ink: #241c15;
+      --ink-muted: #6b5b4b;
+      --saffron: #b45309;
+      --saffron-bright: #d97706;
+      --saffron-bg: #fef3c7;
+      --indigo: #1e293b;
+      --sage: #1f5c47;
+      --sage-bg: #eaf5ef;
+      --shadow: 0 10px 30px rgba(36, 28, 21, 0.07);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at top right, #fef6e4 0%, var(--bg) 45%, #f5efe6 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lotus-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #d97706, #92400e);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.25);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 0.76rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .pill.live {
+      background: var(--sage-bg);
+      color: var(--sage);
+      border-color: #bfe0cf;
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-soft);
+      border-color: #cdb99d;
+    }
+
+    .drawer {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 20px 14px;
+      display: none;
+    }
+
+    .drawer.open {
+      display: block;
+    }
+
+    .drawer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    @media (max-width: 720px) {
+      .drawer-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .drawer-field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink-muted);
+    }
+
+    .inline-input {
+      display: flex;
+      gap: 8px;
+    }
+
+    .inline-input input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.86rem;
+      background: #fffdf9;
+      color: var(--ink);
+    }
+
+    main {
+      flex: 1;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 20px 140px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .welcome-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .welcome-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.32rem;
+      color: var(--indigo);
+    }
+
+    .welcome-card p {
+      margin: 0 0 16px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+      font-size: 0.94rem;
+    }
+
+    .prompts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .prompt-chip {
+      text-align: left;
+      background: #fffcf6;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.85rem;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      line-height: 1.4;
+    }
+
+    .prompt-chip:hover {
+      border-color: var(--saffron-bright);
+      background: #fff8eb;
+      transform: translateY(-1px);
+    }
+
+    .prompt-chip strong {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--saffron);
+      margin-bottom: 3px;
+    }
+
+    .chat-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      max-width: 80%;
+      background: var(--indigo);
+      color: #fff;
+      padding: 13px 17px;
+      border-radius: 16px 16px 4px 16px;
+      line-height: 1.5;
+      font-size: 0.94rem;
+      box-shadow: 0 6px 18px rgba(30, 41, 59, 0.15);
+    }
+
+    .msg-assistant {
+      align-self: stretch;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px 16px 16px 4px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .phrase-box {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1px solid #f2d08a;
+      border-left: 5px solid var(--saffron);
+      border-radius: 12px;
+      padding: 15px 18px;
+    }
+
+    .phrase-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .ref-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #92400e;
+      letter-spacing: 0.02em;
+    }
+
+    .mode-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.75);
+      color: var(--ink-muted);
+      border: 1px solid #e7cfa0;
+    }
+
+    .phrase-quote {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.06rem;
+      line-height: 1.6;
+      color: #3b240b;
+    }
+
+    .guidance-body {
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: var(--ink);
+      white-space: pre-line;
+    }
+
+    .step-box {
+      background: var(--sage-bg);
+      border: 1px solid #c3e2d2;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #154333;
+    }
+
+    .step-box strong {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    details.sources-panel {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    details.sources-panel summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      user-select: none;
+    }
+
+    .sources-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .source-item {
+      background: #faf7f2;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      line-height: 1.5;
+    }
+
+    .source-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--saffron);
+      margin-bottom: 4px;
+    }
+
+    .source-commentary {
+      margin-top: 5px;
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+    }
+
+    .composer-wrap {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to top, var(--bg) 75%, rgba(250, 246, 239, 0));
+      padding: 14px 20px 18px;
+      z-index: 15;
+    }
+
+    .composer {
+      max-width: 940px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(36, 28, 21, 0.12);
+      padding: 10px 12px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .composer textarea {
+      flex: 1;
+      border: none;
+      outline: none;
+      resize: none;
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      max-height: 140px;
+      min-height: 26px;
+      padding: 6px 4px;
+      background: transparent;
+      color: var(--ink);
+    }
+
+    .send-btn {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .send-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .thinking {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    .error-msg {
+      color: #991b1b;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="lotus-badge" aria-hidden="true">ॐ</div>
+        <div>
+          <h1>Bhagavad Gita Wisdom RAG</h1>
+          <p>Grounded in Tirumala Tirupati Devasthanams Bhagavad Gita PDF</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="status-pill" class="pill">Loading corpus...</span>
+        <button id="toggle-drawer-btn" class="btn-ghost" type="button">Lookup &amp; Settings</button>
+        <button id="clear-chat-btn" class="btn-ghost" type="button">New Chat</button>
+      </div>
+    </div>
+    <div id="settings-drawer" class="drawer">
+      <div class="drawer-card">
+        <div class="drawer-field">
+          <label for="verse-lookup-input">Direct Verse Lookup (e.g. 2.47, 6.5, 18.66)</label>
+          <div class="inline-input">
+            <input id="verse-lookup-input" type="text" placeholder="Enter chapter.verse (e.g. 2.47)" />
+            <button id="verse-lookup-btn" class="btn-ghost" type="button">Find Verse</button>
+          </div>
+        </div>
+        <div class="drawer-field">
+          <label for="gemini-key-input">Optional Gemini API Key (for AI conversational synthesis)</label>
+          <div class="inline-input">
+            <input id="gemini-key-input" type="password" placeholder="Paste GEMINI_API_KEY (kept in session only)" />
+            <button id="save-key-btn" class="btn-ghost" type="button">Apply</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="welcome-card" id="welcome-card">
+      <h2>Share what is troubling you today</h2>
+      <p>
+        Describe any real-life challenge — anxiety, fear of failure, betrayal, grief, procrastination,
+        restlessness, or a hard decision. This RAG chatbot searches the full 447-page Bhagavad Gita PDF
+        to surface the exact <strong>guiding verse phrase</strong>, chapter &amp; page reference, and grounded resolution.
+      </p>
+      <div class="prompts-grid">
+        <button class="prompt-chip" type="button" data-prompt="I am extremely anxious about my exam and career results and afraid I might fail.">
+          <strong>Anxiety &amp; Outcome Fear</strong>
+          I am anxious about my exam and career results and afraid I might fail.
+        </button>
+        <button class="prompt-chip" type="button" data-prompt="Someone I trusted deeply betrayed me and I am consumed by anger and want revenge.">
+          <strong>Anger &amp; Betrayal</strong>
+          Someone I trusted betrayed me and I am consumed by anger.
+        </button>
+        <button class="prompt-chip" type="button" data-prompt="I feel lazy, unmotivated, and trapped in self-doubt about my life.">
+          <strong>Procrastination &amp; Self-Doubt</strong>
+          I feel unmotivated, weak-minded, and stuck in self-doubt.
+        </button>
+        <button class="prompt-chip" type="button" data-prompt="I lost someone close to me and cannot stop grieving.">
+          <strong>Grief &amp; Loss</strong>
+          I lost someone close to me and cannot stop grieving.
+        </button>
+        <button class="prompt-chip" type="button" data-prompt="My mind is constantly restless and distracted by desires, I cannot focus.">
+          <strong>Restless Mind &amp; Focus</strong>
+          My mind is constantly distracted by cravings and cannot focus.
+        </button>
+        <button class="prompt-chip" type="button" data-prompt="I face a difficult moral dilemma at work and feel confused about what my duty is.">
+          <strong>Moral Dilemma</strong>
+          I face a hard ethical decision and feel confused about my duty.
+        </button>
+      </div>
+    </section>
+
+    <section class="chat-feed" id="chat-feed" aria-live="polite"></section>
+  </main>
+
+  <div class="composer-wrap">
+    <form class="composer" id="chat-form">
+      <textarea
+        id="problem-input"
+        rows="1"
+        placeholder="Describe your life problem or follow up on the verse..."
+        required
+      ></textarea>
+      <button id="send-btn" class="send-btn" type="submit">Seek Guidance</button>
+    </form>
+  </div>
+
+  <script>
+    const chatFeed = document.getElementById("chat-feed");
+    const chatForm = document.getElementById("chat-form");
+    const problemInput = document.getElementById("problem-input");
+    const sendBtn = document.getElementById("send-btn");
+    const statusPill = document.getElementById("status-pill");
+    const drawer = document.getElementById("settings-drawer");
+    const toggleDrawerBtn = document.getElementById("toggle-drawer-btn");
+    const clearChatBtn = document.getElementById("clear-chat-btn");
+    const verseLookupInput = document.getElementById("verse-lookup-input");
+    const verseLookupBtn = document.getElementById("verse-lookup-btn");
+    const geminiKeyInput = document.getElementById("gemini-key-input");
+    const saveKeyBtn = document.getElementById("save-key-btn");
+
+    let history = [];
+    let sessionApiKey = sessionStorage.getItem("gita_gemini_key") || "";
+    if (sessionApiKey) {
+      geminiKeyInput.value = sessionApiKey;
+    }
+
+    async function loadHealth() {
+      try {
+        const res = await fetch("/api/health");
+        const data = await res.json();
+        const modeText = (data.gemini_configured || sessionApiKey) ? "Gemini RAG" : "Local Grounded RAG";
+        statusPill.textContent = `${data.verse_count} verses • ${data.chapters.length} chapters • ${modeText}`;
+        statusPill.classList.add("live");
+      } catch {
+        statusPill.textContent = "Server offline";
+      }
+    }
+
+    function autoResize() {
+      problemInput.style.height = "auto";
+      problemInput.style.height = Math.min(problemInput.scrollHeight, 140) + "px";
+    }
+
+    problemInput.addEventListener("input", autoResize);
+    problemInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        chatForm.requestSubmit();
+      }
+    });
+
+    toggleDrawerBtn.addEventListener("click", () => {
+      drawer.classList.toggle("open");
+    });
+
+    saveKeyBtn.addEventListener("click", () => {
+      sessionApiKey = geminiKeyInput.value.trim();
+      if (sessionApiKey) {
+        sessionStorage.setItem("gita_gemini_key", sessionApiKey);
+      } else {
+        sessionStorage.removeItem("gita_gemini_key");
+      }
+      loadHealth();
+      drawer.classList.remove("open");
+    });
+
+    clearChatBtn.addEventListener("click", () => {
+      history = [];
+      chatFeed.replaceChildren();
+      problemInput.focus();
+    });
+
+    document.querySelectorAll(".prompt-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        problemInput.value = btn.getAttribute("data-prompt") || "";
+        autoResize();
+        chatForm.requestSubmit();
+      });
+    });
+
+    function appendUserBubble(text) {
+      const div = document.createElement("div");
+      div.className = "msg-user";
+      div.textContent = text;
+      chatFeed.appendChild(div);
+      div.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+
+    function appendAssistantResponse(data) {
+      const card = document.createElement("article");
+      card.className = "msg-assistant";
+
+      // 1. Resolving Gita Phrase Box
+      const phraseBox = document.createElement("div");
+      phraseBox.className = "phrase-box";
+
+      const meta = document.createElement("div");
+      meta.className = "phrase-meta";
+
+      const refTag = document.createElement("span");
+      refTag.className = "ref-tag";
+      refTag.textContent = data.reference;
+
+      const modeTag = document.createElement("span");
+      modeTag.className = "mode-tag";
+      modeTag.textContent = data.mode === "gemini-rag" ? "Gemini Grounded RAG" : "Local Grounded RAG";
+
+      meta.appendChild(refTag);
+      meta.appendChild(modeTag);
+
+      const quote = document.createElement("blockquote");
+      quote.className = "phrase-quote";
+      quote.textContent = `"${data.resolving_phrase}"`;
+
+      phraseBox.appendChild(meta);
+      phraseBox.appendChild(quote);
+      card.appendChild(phraseBox);
+
+      // 2. Grounded Guidance
+      const guidance = document.createElement("div");
+      guidance.className = "guidance-body";
+      guidance.textContent = data.guidance;
+      card.appendChild(guidance);
+
+      // 3. Actionable Step
+      if (data.actionable_step) {
+        const stepBox = document.createElement("div");
+        stepBox.className = "step-box";
+        const stepLabel = document.createElement("strong");
+        stepLabel.textContent = "Practical Step for Today";
+        const stepText = document.createElement("span");
+        stepText.textContent = data.actionable_step;
+        stepBox.appendChild(stepLabel);
+        stepBox.appendChild(stepText);
+        card.appendChild(stepBox);
+      }
+
+      // 4. Supporting Retrieved PDF Sources
+      if (Array.isArray(data.supporting_verses) && data.supporting_verses.length > 0) {
+        const details = document.createElement("details");
+        details.className = "sources-panel";
+
+        const summary = document.createElement("summary");
+        summary.textContent = `View ${data.supporting_verses.length} retrieved passages from The Bhagavad Gita PDF`;
+        details.appendChild(summary);
+
+        const list = document.createElement("div");
+        list.className = "sources-list";
+
+        data.supporting_verses.forEach((v) => {
+          const item = document.createElement("div");
+          item.className = "source-item";
+
+          const head = document.createElement("div");
+          head.className = "source-head";
+          const titleSpan = document.createElement("span");
+          titleSpan.textContent = `Gita ${v.verse_ref} — Ch. ${v.chapter}: ${v.chapter_title}` + (v.topic ? ` (${v.topic})` : "");
+          const scoreSpan = document.createElement("span");
+          scoreSpan.textContent = `PDF p.${v.page_start} • score ${v.score}`;
+          head.appendChild(titleSpan);
+          head.appendChild(scoreSpan);
+
+          const vPhrase = document.createElement("div");
+          vPhrase.textContent = v.phrase;
+
+          item.appendChild(head);
+          item.appendChild(vPhrase);
+
+          if (v.commentary_excerpt) {
+            const comm = document.createElement("div");
+            comm.className = "source-commentary";
+            comm.textContent = "Commentary: " + v.commentary_excerpt;
+            item.appendChild(comm);
+          }
+          list.appendChild(item);
+        });
+
+        details.appendChild(list);
+        card.appendChild(details);
+      }
+
+      chatFeed.appendChild(card);
+      card.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+
+    async function sendProblem(message) {
+      appendUserBubble(message);
+
+      const thinking = document.createElement("div");
+      thinking.className = "msg-assistant thinking";
+      thinking.textContent = "Searching The Bhagavad Gita PDF for the guiding verse...";
+      chatFeed.appendChild(thinking);
+      thinking.scrollIntoView({ behavior: "smooth", block: "end" });
+
+      sendBtn.disabled = true;
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message,
+            history,
+            top_k: 5,
+            api_key: sessionApiKey || undefined,
+          }),
+        });
+        const data = await res.json();
+        thinking.remove();
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to retrieve guidance.");
+        }
+        appendAssistantResponse(data);
+        history.push({ role: "user", content: message });
+        history.push({ role: "assistant", content: `${data.resolving_phrase}\n${data.guidance}` });
+      } catch (err) {
+        thinking.remove();
+        const errDiv = document.createElement("div");
+        errDiv.className = "error-msg";
+        errDiv.textContent = err.message || "An error occurred.";
+        chatFeed.appendChild(errDiv);
+      } finally {
+        sendBtn.disabled = false;
+        problemInput.focus();
+      }
+    }
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const message = problemInput.value.trim();
+      if (!message) return;
+      problemInput.value = "";
+      autoResize();
+      sendProblem(message);
+    });
+
+    verseLookupBtn.addEventListener("click", async () => {
+      const ref = verseLookupInput.value.trim();
+      if (!ref.includes(".")) return;
+      const [chap, verse] = ref.split(".", 2);
+      try {
+        const res = await fetch(`/api/verse/${encodeURIComponent(chap)}/${encodeURIComponent(verse)}`);
+        const v = await res.json();
+        if (!res.ok) throw new Error(v.error || "Verse not found");
+        appendAssistantResponse({
+          mode: "local-rag",
+          reference: `Bhagavad Gita ${v.verse_ref} — Chapter ${v.chapter}: ${v.chapter_title} (PDF Page ${v.page_start})`,
+          resolving_phrase: v.phrase,
+          guidance: v.commentary || "No additional commentary recorded for this verse in the PDF.",
+          actionable_step: "",
+          supporting_verses: [],
+        });
+        drawer.classList.remove("open");
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    loadHealth();
+  </script>
+</body>
+</html>
